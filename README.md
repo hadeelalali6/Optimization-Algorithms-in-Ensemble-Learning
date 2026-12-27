@@ -2,41 +2,37 @@
 
 ## 1. Project Overview
 
-The main idea of this project is to build a **Bagging Ensemble Learning Model using Multinomial Logistic Regression** and compare the performance of five different optimization algorithms.
+The project builds a **Bagging Ensemble Learning Model using Multinomial Logistic Regression** and compares five optimization algorithms under the same experimental conditions.
 
-The objective is to investigate how changing the optimization algorithm affects the performance of the same ensemble model under consistent experimental conditions.
+The purpose is to evaluate how different optimization algorithms affect the classification performance of the same ensemble model.
 
-The five optimization algorithms used in this project are:
+The five optimization algorithms are:
 
-1. Full Batch Gradient Descent
-2. Stochastic Gradient Descent (SGD)
-3. Mini-Batch Gradient Descent
-4. RMSprop
-5. Adam
-
-All five experiments use the same dataset, train/test split, base learner, and bootstrap samples to make the comparison consistent.
+- Full Batch Gradient Descent
+- Stochastic Gradient Descent (SGD)
+- Mini-Batch Gradient Descent
+- RMSprop
+- Adam
 
 ## 2. Dataset Description
 
-The dataset used in this project is the **Iris Dataset**.
+The dataset used is the **Iris Dataset**, which contains measurements of three iris flower species.
 
-It contains 150 samples, four numerical features, and three target classes.
-
-| Dataset Characteristic | Description |
-|---|---|
+| Dataset Information | Value |
+|---|---:|
 | Total Samples | 150 |
 | Number of Features | 4 |
 | Number of Classes | 3 |
 | Samples per Class | 50 |
 
-The four features are:
+**Input Features:**
 
-- Sepal Length
-- Sepal Width
-- Petal Length
-- Petal Width
+1. Sepal Length
+2. Sepal Width
+3. Petal Length
+4. Petal Width
 
-The three target classes are:
+**Target Classes:**
 
 - Setosa
 - Versicolor
@@ -46,59 +42,41 @@ The dataset is balanced because each class contains 50 samples. Therefore, there
 
 ## 3. Project Workflow
 
-The project follows these main steps:
+The project follows five main steps:
 
-**Step 1: Data Preparation**
+| Step | Description |
+|---|---|
+| 1. Data Preparation | Load the Iris dataset, split it into training and testing sets, and apply StandardScaler. |
+| 2. Bootstrap Sampling | Generate three different bootstrap samples from the training data using sampling with replacement. |
+| 3. Model Training | Train three independent Multinomial Logistic Regression models using the selected optimization algorithm. |
+| 4. Ensemble Prediction | Combine the predictions of the three models using Majority Voting. |
+| 5. Evaluation | Evaluate the ensemble using classification metrics, confusion matrices, and training loss curves. |
 
-The Iris dataset is loaded and divided into training and testing sets using a stratified 75% / 25% split.
-
-The training data contains 112 samples, while the testing data contains 38 samples.
-
-StandardScaler is fitted using the training data only, and the same transformation is applied to the testing data.
-
-**Step 2: Bootstrap Sampling**
-
-Three different bootstrap samples are generated from the training dataset using sampling with replacement.
-
-Each bootstrap sample contains 112 observations.
-
-The same three bootstrap samples are used across all five experiments to maintain consistency.
-
-**Step 3: Model Training**
-
-Three independent Multinomial Logistic Regression models are trained in each experiment.
-
-Each model uses a different bootstrap sample, and the optimization algorithm is changed between experiments.
-
-**Step 4: Ensemble Prediction**
-
-After training, the three models predict the classes of the testing samples.
-
-The final ensemble prediction is obtained using Hard Voting (Majority Voting).
-
-**Step 5: Model Evaluation**
-
-The ensemble predictions are evaluated using Accuracy, Macro Precision, Macro Recall, and Macro F1-Score.
-
-Confusion matrices, classification reports, and training loss curves are also generated.
-
-## 4. Experimental Configuration
-
-The following settings are kept consistent across all five experiments.
+### Ensemble Configuration
 
 | Parameter | Value |
 |---|---|
-| Dataset | Iris |
+| Ensemble Method | Bagging |
+| Base Learner | Multinomial Logistic Regression |
+| Number of Base Models | 3 |
+| Bootstrap Sampling | With Replacement |
+| Ensemble Type | Homogeneous |
+| Voting Method | Hard Voting (Majority Voting) |
+
+Each base model is trained on a different bootstrap sample generated from the same training dataset.
+
+## 4. Experimental Configuration
+
+The following settings were kept consistent across all five experiments.
+
+| Parameter | Value |
+|---|---|
 | Train/Test Split | 75% / 25% |
 | Random State | 42 |
 | Training Samples | 112 |
 | Testing Samples | 38 |
-| Number of Base Models | 3 |
 | Bootstrap Sample Size | 112 |
 | Bootstrap Seeds | 101, 202, 303 |
-| Base Learner | Multinomial Logistic Regression |
-| Ensemble Method | Bagging |
-| Voting Method | Hard Voting (Majority Voting) |
 | Weight Initialization | Zeros |
 | Learning Rate | 0.05 |
 | Epochs | 300 |
@@ -106,61 +84,63 @@ The following settings are kept consistent across all five experiments.
 
 ### Parameter Updates
 
-| Optimization Algorithm | Updates per Epoch | Updates per Model |
-|---|---:|---:|
-| Full Batch GD | 1 | 300 |
-| SGD | 112 | 33,600 |
-| Mini-Batch GD | 7 | 2,100 |
-| RMSprop | 7 | 2,100 |
-| Adam | 7 | 2,100 |
+| Optimization Algorithm | Effective Batch Size | Updates per Epoch | Total Updates per Model |
+|---|---:|---:|---:|
+| Full Batch GD | 112 | 1 | 300 |
+| SGD | 1 | 112 | 33,600 |
+| Mini-Batch GD | 16 | 7 | 2,100 |
+| RMSprop | 16 | 7 | 2,100 |
+| Adam | 16 | 7 | 2,100 |
 
-The number of updates differs according to the optimization algorithm, while the main experimental settings remain the same.
+### Training Loss and Epochs
+
+The training loss curves show the following behavior:
+
+| Optimization Algorithm | Loss Curve Behavior | Epochs Completed |
+|---|---|---:|
+| Full Batch GD | Smooth and gradual decrease | 300 |
+| SGD | Rapid decrease followed by gradual convergence | 300 |
+| Mini-Batch GD | Smooth overall decrease | 300 |
+| RMSprop | Overall decrease with minor fluctuations | 300 |
+| Adam | Rapid initial decrease followed by gradual convergence | 300 |
+
+**Early Stopping:** No patience parameter or Early Stopping mechanism was defined in the five experiments. Therefore, all models completed the full 300 epochs.
 
 ## 5. Experimental Results
 
-The following table summarizes the final performance of the five Bagging Ensemble models on the testing dataset.
+### Bagging Ensemble Performance Comparison
 
-### Performance Comparison
+The following table presents the final results of the three-model ensemble for each optimization algorithm.
 
-| Optimization Algorithm | Accuracy | Macro Precision | Macro Recall | Macro F1-Score |
-|---|---:|---:|---:|---:|
-| Full Batch GD | 84.21% | 85.05% | 84.62% | 84.52% |
-| SGD | 94.74% | 95.05% | 94.66% | 94.75% |
-| Mini-Batch GD | 94.74% | 95.05% | 94.66% | 94.75% |
-| RMSprop | 92.11% | 92.46% | 92.31% | 92.30% |
-| Adam | 92.11% | 92.46% | 92.31% | 92.30% |
+| Optimization Algorithm | Accuracy | Macro Precision | Macro Recall | Macro F1-Score | Training Time (s) |
+|---|---:|---:|---:|---:|---:|
+| Full Batch GD | 84.21% | 85.05% | 84.62% | 84.52% | 0.1357 |
+| SGD | 94.74% | 95.05% | 94.66% | 94.75% | 4.3736 |
+| Mini-Batch GD | 94.74% | 95.05% | 94.66% | 94.75% | 0.4240 |
+| RMSprop | 92.11% | 92.46% | 92.31% | 92.30% | 0.5218 |
+| Adam | 92.11% | 92.46% | 92.31% | 92.30% | 0.5400 |
 
-### Results Discussion
+*Training Time represents the total time required to train the three base models in each ensemble. It does not include the complete data preparation and evaluation process.*
+
+### Results Summary
+
+| Observation | Result |
+|---|---|
+| Highest Accuracy | SGD and Mini-Batch GD: 94.74% |
+| Highest Macro Precision | SGD and Mini-Batch GD: 95.05% |
+| Highest Macro Recall | SGD and Mini-Batch GD: 94.66% |
+| Highest Macro F1-Score | SGD and Mini-Batch GD: 94.75% |
+| Lowest Ensemble Accuracy | Full Batch GD: 84.21% |
+| Fastest Training Time | Full Batch GD: 0.1357 seconds |
+| Slowest Training Time | SGD: 4.3736 seconds |
+
+SGD and Mini-Batch GD achieved identical classification metrics, but Mini-Batch GD required substantially less training time in the recorded experiment.
+
+### Confusion Matrices
+
+Rows represent the actual classes, and columns represent the predicted classes.
 
 **Full Batch Gradient Descent**
-
-Achieved 84.21% accuracy, with 84.52% Macro F1-Score. It recorded the lowest ensemble accuracy among the five experiments.
-
-**Stochastic Gradient Descent (SGD)**
-
-Achieved 94.74% accuracy and 94.75% Macro F1-Score.
-
-**Mini-Batch Gradient Descent**
-
-Achieved the same results as SGD, with 94.74% accuracy and 94.75% Macro F1-Score.
-
-**RMSprop**
-
-Achieved 92.11% accuracy and 92.30% Macro F1-Score.
-
-**Adam**
-
-Achieved the same ensemble performance as RMSprop, with 92.11% accuracy and 92.30% Macro F1-Score.
-
-Overall, SGD and Mini-Batch Gradient Descent achieved the highest classification performance in these experiments.
-
-## 6. Confusion Matrices
-
-The following confusion matrices show the classification results of each ensemble model.
-
-Rows represent the actual classes, while columns represent the predicted classes.
-
-### 6.1 Full Batch Gradient Descent
 
 | Actual / Predicted | Setosa | Versicolor | Virginica |
 |---|---:|---:|---:|
@@ -168,9 +148,7 @@ Rows represent the actual classes, while columns represent the predicted classes
 | Versicolor | 0 | 9 | 4 |
 | Virginica | 0 | 2 | 11 |
 
-Correct predictions: 32 out of 38.
-
-### 6.2 Stochastic Gradient Descent (SGD)
+**Stochastic Gradient Descent (SGD)**
 
 | Actual / Predicted | Setosa | Versicolor | Virginica |
 |---|---:|---:|---:|
@@ -178,9 +156,7 @@ Correct predictions: 32 out of 38.
 | Versicolor | 0 | 12 | 1 |
 | Virginica | 0 | 0 | 13 |
 
-Correct predictions: 36 out of 38.
-
-### 6.3 Mini-Batch Gradient Descent
+**Mini-Batch Gradient Descent**
 
 | Actual / Predicted | Setosa | Versicolor | Virginica |
 |---|---:|---:|---:|
@@ -188,9 +164,7 @@ Correct predictions: 36 out of 38.
 | Versicolor | 0 | 12 | 1 |
 | Virginica | 0 | 0 | 13 |
 
-Correct predictions: 36 out of 38.
-
-### 6.4 RMSprop
+**RMSprop**
 
 | Actual / Predicted | Setosa | Versicolor | Virginica |
 |---|---:|---:|---:|
@@ -198,9 +172,7 @@ Correct predictions: 36 out of 38.
 | Versicolor | 0 | 12 | 1 |
 | Virginica | 0 | 2 | 11 |
 
-Correct predictions: 35 out of 38.
-
-### 6.5 Adam
+**Adam**
 
 | Actual / Predicted | Setosa | Versicolor | Virginica |
 |---|---:|---:|---:|
@@ -208,18 +180,17 @@ Correct predictions: 35 out of 38.
 | Versicolor | 0 | 12 | 1 |
 | Virginica | 0 | 2 | 11 |
 
-Correct predictions: 35 out of 38.
+Each confusion matrix contains 38 test samples.
 
-## 7. Conclusion
+## 6. Conclusion
 
-This project compared five optimization algorithms within the same Bagging Ensemble Learning framework using Multinomial Logistic Regression and the Iris dataset.
+The experimental results show that:
 
-Based on the experimental results, SGD and Mini-Batch Gradient Descent achieved the highest performance, with 94.74% accuracy and 94.75% Macro F1-Score.
+- **SGD and Mini-Batch GD** achieved the highest classification performance, with 94.74% accuracy and 94.75% Macro F1-Score.
+- **Mini-Batch GD** achieved the same classification results as SGD with a considerably shorter recorded training time.
+- **RMSprop and Adam** achieved identical ensemble metrics, with 92.11% accuracy.
+- **Full Batch GD** achieved the lowest accuracy, 84.21%, but had the shortest recorded training time.
 
-RMSprop and Adam achieved identical results, with 92.11% accuracy, while Full Batch Gradient Descent achieved 84.21%.
+Based on these experiments, Mini-Batch Gradient Descent provides the strongest balance between classification performance and training time among the five tested algorithms.
 
-The confusion matrices also show that SGD and Mini-Batch Gradient Descent correctly classified 36 out of 38 testing samples.
-
-These results demonstrate that the choice of optimization algorithm can affect the performance of an ensemble model, even when the dataset, base learner, and main experimental conditions remain consistent.
-
-The comparison reflects the results of this specific Iris dataset experiment and does not imply that one optimization algorithm is always better than the others.
+These findings apply to the Iris dataset and the specific experimental configuration used in this project.
