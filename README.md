@@ -2,9 +2,9 @@
 
 ## 1. Project Overview
 
-The project builds a **Bagging Ensemble Learning Model using Multinomial Logistic Regression** and compares five optimization algorithms under the same experimental conditions.
+This project implements a **Bagging Ensemble Learning Model using Multinomial Logistic Regression** and compares five optimization algorithms under the same experimental conditions.
 
-The purpose is to evaluate how different optimization algorithms affect the classification performance of the same ensemble model.
+The main objective is to evaluate how different optimization algorithms affect the classification performance and training time of the same ensemble model.
 
 The five optimization algorithms are:
 
@@ -16,7 +16,7 @@ The five optimization algorithms are:
 
 ## 2. Dataset Description
 
-The dataset used is the **Iris Dataset**, which contains measurements of three iris flower species.
+The project uses the **Iris Dataset**, which contains 150 flower samples belonging to three different species.
 
 | Dataset Information | Value |
 |---|---:|
@@ -25,92 +25,82 @@ The dataset used is the **Iris Dataset**, which contains measurements of three i
 | Number of Classes | 3 |
 | Samples per Class | 50 |
 
-**Input Features:**
-
-1. Sepal Length
-2. Sepal Width
-3. Petal Length
-4. Petal Width
+**Features:**
+- Sepal Length
+- Sepal Width
+- Petal Length
+- Petal Width
 
 **Target Classes:**
-
 - Setosa
 - Versicolor
 - Virginica
 
-The dataset is balanced because each class contains 50 samples. Therefore, there is no class imbalance in the original dataset.
+The dataset is balanced, with 50 samples for each class.
 
 ## 3. Project Workflow
 
-The project follows five main steps:
+The project follows these steps:
 
-| Step | Description |
-|---|---|
-| 1. Data Preparation | Load the Iris dataset, split it into training and testing sets, and apply StandardScaler. |
-| 2. Bootstrap Sampling | Generate three different bootstrap samples from the training data using sampling with replacement. |
-| 3. Model Training | Train three independent Multinomial Logistic Regression models using the selected optimization algorithm. |
-| 4. Ensemble Prediction | Combine the predictions of the three models using Majority Voting. |
-| 5. Evaluation | Evaluate the ensemble using classification metrics, confusion matrices, and training loss curves. |
+**1. Data Preparation**
 
-### Ensemble Configuration
+- Loading the Iris dataset.
+- Preprocessing the data.
+- Splitting the dataset into 75% training and 25% testing.
+- Applying StandardScaler, fitted on the training data and then applied to the testing data.
 
-| Parameter | Value |
-|---|---|
-| Ensemble Method | Bagging |
-| Base Learner | Multinomial Logistic Regression |
-| Number of Base Models | 3 |
-| Bootstrap Sampling | With Replacement |
-| Ensemble Type | Homogeneous |
-| Voting Method | Hard Voting (Majority Voting) |
+The resulting dataset contains:
+- Training set: 112 samples (75% approximately).
+- Testing set: 38 samples (25% approximately).
 
-Each base model is trained on a different bootstrap sample generated from the same training dataset.
+**2. Bootstrap Sampling**
+
+Three bootstrap samples are generated from the training set using sampling with replacement.
+
+Each bootstrap sample contains 112 samples. Different random seeds (101, 202, and 303) are used to generate the three samples.
+
+**3. Model Training**
+
+Three independent Multinomial Logistic Regression models are trained, with each model using a different bootstrap sample.
+
+The five experiments differ only in the optimization algorithm used for training.
+
+**4. Ensemble Prediction**
+
+The predictions of the three models are combined using **Majority Voting (Hard Voting)** to produce the final ensemble prediction.
+
+**5. Model Evaluation**
+
+The ensemble models are evaluated using Accuracy, Macro Precision, Macro Recall, and Macro F1-Score. Training time, loss curves, and confusion matrices are also examined.
 
 ## 4. Experimental Configuration
 
-The following settings were kept consistent across all five experiments.
+The following main settings are used consistently across the five experiments:
 
 | Parameter | Value |
 |---|---|
+| Dataset | Iris |
 | Train/Test Split | 75% / 25% |
 | Random State | 42 |
 | Training Samples | 112 |
 | Testing Samples | 38 |
+| Number of Base Models | 3 |
 | Bootstrap Sample Size | 112 |
 | Bootstrap Seeds | 101, 202, 303 |
-| Weight Initialization | Zeros |
+| Base Learner | Multinomial Logistic Regression |
 | Learning Rate | 0.05 |
 | Epochs | 300 |
 | Mini-Batch Size | 16 |
 
-### Parameter Updates
+### Training Loss
 
-| Optimization Algorithm | Effective Batch Size | Updates per Epoch | Total Updates per Model |
-|---|---:|---:|---:|
-| Full Batch GD | 112 | 1 | 300 |
-| SGD | 1 | 112 | 33,600 |
-| Mini-Batch GD | 16 | 7 | 2,100 |
-| RMSprop | 16 | 7 | 2,100 |
-| Adam | 16 | 7 | 2,100 |
+Across the five experiments, the training loss generally decreased as training progressed. The loss curves showed an overall downward trend, indicating that the models were learning and approaching convergence.
 
-### Training Loss and Epochs
-
-The training loss curves show the following behavior:
-
-| Optimization Algorithm | Loss Curve Behavior | Epochs Completed |
-|---|---|---:|
-| Full Batch GD | Smooth and gradual decrease | 300 |
-| SGD | Rapid decrease followed by gradual convergence | 300 |
-| Mini-Batch GD | Smooth overall decrease | 300 |
-| RMSprop | Overall decrease with minor fluctuations | 300 |
-| Adam | Rapid initial decrease followed by gradual convergence | 300 |
-
-**Early Stopping:** No patience parameter or Early Stopping mechanism was defined in the five experiments. Therefore, all models completed the full 300 epochs.
+All five experiments completed the full 300 epochs.
 
 ## 5. Experimental Results
 
-### Bagging Ensemble Performance Comparison
-
-The following table presents the final results of the three-model ensemble for each optimization algorithm.
+The following table summarizes the final performance of the five Bagging Ensemble models on the 38 testing samples.
 
 | Optimization Algorithm | Accuracy | Macro Precision | Macro Recall | Macro F1-Score | Training Time (s) |
 |---|---:|---:|---:|---:|---:|
@@ -120,77 +110,26 @@ The following table presents the final results of the three-model ensemble for e
 | RMSprop | 92.11% | 92.46% | 92.31% | 92.30% | 0.5218 |
 | Adam | 92.11% | 92.46% | 92.31% | 92.30% | 0.5400 |
 
-*Training Time represents the total time required to train the three base models in each ensemble. It does not include the complete data preparation and evaluation process.*
+*Training time represents the total time required to train the three base models in each ensemble.*
 
-### Results Summary
+### Confusion Matrix Summary
 
-| Observation | Result |
-|---|---|
-| Highest Accuracy | SGD and Mini-Batch GD: 94.74% |
-| Highest Macro Precision | SGD and Mini-Batch GD: 95.05% |
-| Highest Macro Recall | SGD and Mini-Batch GD: 94.66% |
-| Highest Macro F1-Score | SGD and Mini-Batch GD: 94.75% |
-| Lowest Ensemble Accuracy | Full Batch GD: 84.21% |
-| Fastest Training Time | Full Batch GD: 0.1357 seconds |
-| Slowest Training Time | SGD: 4.3736 seconds |
+Each confusion matrix evaluates the predictions across the three Iris classes, using the same 38 test samples.
 
-SGD and Mini-Batch GD achieved identical classification metrics, but Mini-Batch GD required substantially less training time in the recorded experiment.
-
-### Confusion Matrices
-
-Rows represent the actual classes, and columns represent the predicted classes.
-
-**Full Batch Gradient Descent**
-
-| Actual / Predicted | Setosa | Versicolor | Virginica |
-|---|---:|---:|---:|
-| Setosa | 12 | 0 | 0 |
-| Versicolor | 0 | 9 | 4 |
-| Virginica | 0 | 2 | 11 |
-
-**Stochastic Gradient Descent (SGD)**
-
-| Actual / Predicted | Setosa | Versicolor | Virginica |
-|---|---:|---:|---:|
-| Setosa | 11 | 1 | 0 |
-| Versicolor | 0 | 12 | 1 |
-| Virginica | 0 | 0 | 13 |
-
-**Mini-Batch Gradient Descent**
-
-| Actual / Predicted | Setosa | Versicolor | Virginica |
-|---|---:|---:|---:|
-| Setosa | 11 | 1 | 0 |
-| Versicolor | 0 | 12 | 1 |
-| Virginica | 0 | 0 | 13 |
-
-**RMSprop**
-
-| Actual / Predicted | Setosa | Versicolor | Virginica |
-|---|---:|---:|---:|
-| Setosa | 12 | 0 | 0 |
-| Versicolor | 0 | 12 | 1 |
-| Virginica | 0 | 2 | 11 |
-
-**Adam**
-
-| Actual / Predicted | Setosa | Versicolor | Virginica |
-|---|---:|---:|---:|
-| Setosa | 12 | 0 | 0 |
-| Versicolor | 0 | 12 | 1 |
-| Virginica | 0 | 2 | 11 |
-
-Each confusion matrix contains 38 test samples.
+| Optimization Algorithm | Correct Predictions | Incorrect Predictions |
+|---|---:|---:|
+| Full Batch GD | 32 | 6 |
+| SGD | 36 | 2 |
+| Mini-Batch GD | 36 | 2 |
+| RMSprop | 35 | 3 |
+| Adam | 35 | 3 |
 
 ## 6. Conclusion
 
-The experimental results show that:
+The experimental results show that **SGD and Mini-Batch Gradient Descent achieved the highest classification performance**, with 94.74% accuracy and 94.75% Macro F1-Score.
 
-- **SGD and Mini-Batch GD** achieved the highest classification performance, with 94.74% accuracy and 94.75% Macro F1-Score.
-- **Mini-Batch GD** achieved the same classification results as SGD with a considerably shorter recorded training time.
-- **RMSprop and Adam** achieved identical ensemble metrics, with 92.11% accuracy.
-- **Full Batch GD** achieved the lowest accuracy, 84.21%, but had the shortest recorded training time.
+However, Mini-Batch Gradient Descent achieved the same classification results as SGD with a much shorter training time (0.4240 seconds compared with 4.3736 seconds).
 
-Based on these experiments, Mini-Batch Gradient Descent provides the strongest balance between classification performance and training time among the five tested algorithms.
+RMSprop and Adam produced identical ensemble results, achieving 92.11% accuracy. Full Batch Gradient Descent achieved 84.21% accuracy, but required the shortest training time.
 
-These findings apply to the Iris dataset and the specific experimental configuration used in this project.
+**Overall, Mini-Batch Gradient Descent provided the best balance between classification performance and training time in these experiments.**
